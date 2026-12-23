@@ -1,0 +1,330 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #050506;
+  touch-action: none;
+  user-select: none;
+}
+
+body[data-theme="paper"] {
+  background: #f2f2f2;
+}
+
+#portrait {
+  position: fixed;
+  inset: 0;
+  display: block;
+  cursor: crosshair;
+}
+
+/* ---------- Left Side: Big Happy New Year Title ---------- */
+#ny-left {
+  position: fixed;
+  left: clamp(24px, 4.5vw, 72px);
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: min(30vw, 380px);
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  animation: fadeSlideLeft 1.8s ease-out 2.2s forwards;
+}
+
+.ny-badge {
+  display: inline-block;
+  padding: 5px 14px;
+  margin-bottom: 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 215, 130, 0.45);
+  background: rgba(10, 10, 12, 0.6);
+  backdrop-filter: blur(6px);
+  color: #ffd97d;
+  font: 600 12px/1.2 ui-monospace, Menlo, monospace;
+  letter-spacing: 0.28em;
+}
+
+.ny-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(38px, 4.8vw, 70px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  color: #fff8e7;
+  text-shadow: 0 0 28px rgba(255, 210, 120, 0.45), 0 4px 16px rgba(0, 0, 0, 0.9);
+}
+
+.ny-title span {
+  display: inline-block;
+  margin-top: 4px;
+  font-style: italic;
+  color: #ffd97d;
+}
+
+.ny-divider {
+  width: 64px;
+  height: 2px;
+  margin: 20px 0 14px;
+  background: linear-gradient(90deg, #ffd97d, transparent);
+}
+
+.ny-tagline {
+  font: 13px/1.5 ui-monospace, Menlo, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 240, 215, 0.78);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+/* ---------- Right Side: Heartfelt New Year Note ---------- */
+#ny-right {
+  position: fixed;
+  right: clamp(24px, 4.5vw, 72px);
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: min(29vw, 360px);
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  animation: fadeSlideRight 1.8s ease-out 2.7s forwards;
+}
+
+.ny-note-card {
+  padding: 24px 26px;
+  border-radius: 16px;
+  background: rgba(10, 10, 14, 0.58);
+  border: 1px solid rgba(255, 215, 130, 0.24);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+}
+
+.ny-note-heading {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 20px;
+  color: #ffd97d;
+  margin-bottom: 12px;
+}
+
+.ny-note-body {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  line-height: 1.72;
+  color: rgba(255, 246, 232, 0.9);
+  margin-bottom: 12px;
+}
+
+.ny-note-sign {
+  margin-top: 16px;
+  font: 600 13px/1.4 ui-monospace, Menlo, monospace;
+  letter-spacing: 0.08em;
+  color: #ffd97d;
+  text-align: right;
+}
+
+/* ---------- Light / Paper Theme Overrides ---------- */
+body[data-theme="paper"] .ny-badge {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(140, 100, 30, 0.35);
+  color: #8a5a10;
+}
+
+body[data-theme="paper"] .ny-title {
+  color: #181818;
+  text-shadow: 0 2px 14px rgba(255, 255, 255, 0.9);
+}
+
+body[data-theme="paper"] .ny-title span {
+  color: #9e6714;
+}
+
+body[data-theme="paper"] .ny-tagline {
+  color: #444;
+  text-shadow: none;
+}
+
+body[data-theme="paper"] .ny-note-card {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(140, 100, 30, 0.25);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+body[data-theme="paper"] .ny-note-heading,
+body[data-theme="paper"] .ny-note-sign {
+  color: #8a5a10;
+}
+
+body[data-theme="paper"] .ny-note-body {
+  color: #222;
+}
+
+/* ---------- Animations ---------- */
+@keyframes fadeSlideLeft {
+  from {
+    opacity: 0;
+    transform: translate(-24px, -50%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+@keyframes fadeSlideRight {
+  from {
+    opacity: 0;
+    transform: translate(24px, -50%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+/* ---------- Mobile Responsive Layout ---------- */
+@media (max-width: 900px) {
+  #ny-left {
+    left: 50%;
+    top: 22px;
+    transform: translateX(-50%);
+    max-width: 92vw;
+    width: 92vw;
+    text-align: center;
+    animation: fadeMobileTop 1.6s ease-out 2.0s forwards;
+  }
+
+  .ny-badge {
+    margin-bottom: 8px;
+    padding: 3px 12px;
+    font-size: 11px;
+  }
+
+  .ny-title {
+    font-size: clamp(26px, 7vw, 38px);
+    line-height: 1.15;
+  }
+
+  .ny-title br {
+    display: none;
+  }
+
+  .ny-title span {
+    margin-left: 6px;
+  }
+
+  .ny-divider,
+  .ny-tagline {
+    display: none;
+  }
+
+  #ny-right {
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: 18px;
+    transform: translateX(-50%);
+    max-width: 92vw;
+    width: 92vw;
+    animation: fadeMobileBottom 1.6s ease-out 2.4s forwards;
+  }
+
+  .ny-note-card {
+    padding: 14px 18px;
+  }
+
+  .ny-note-heading {
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+
+  .ny-note-body {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+
+  .ny-note-sign {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+}
+
+@keyframes fadeMobileTop {
+  from { opacity: 0; transform: translate(-50%, -14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@keyframes fadeMobileBottom {
+  from { opacity: 0; transform: translate(-50%, 14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ---------- Fallback Welcome Screen & Toast ---------- */
+#welcome {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 20px;
+  background: rgba(5, 5, 6, 0.92);
+  font: 15px/1.6 ui-monospace, Menlo, monospace;
+  color: #e9e9e9;
+  z-index: 20;
+}
+
+#welcome[hidden], #toast[hidden] {
+  display: none;
+}
+
+#welcome h1 {
+  font-size: 28px;
+  letter-spacing: 0.08em;
+  color: #ffd97d;
+}
+
+.button {
+  margin-top: 8px;
+  padding: 10px 22px;
+  border: 1px solid #ffd97d;
+  color: #ffd97d;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.button:hover {
+  background: #ffd97d;
+  color: #000;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  top: 24px;
+  transform: translateX(-50%);
+  max-width: min(640px, 92vw);
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: rgba(20, 20, 20, 0.92);
+  color: #eee;
+  font: 13px/1.5 ui-monospace, Menlo, monospace;
+  z-index: 30;
+}
+
+#toast pre {
+  margin-top: 8px;
+  padding: 8px;
+  background: #000;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  user-select: text;
+}
