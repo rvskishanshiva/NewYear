@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Animated 3D Multilingual Rose</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: radial-gradient(circle at 50% 42%, #24082b 0%, #0d0314 58%, #040107 100%);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: #fff;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(4, 1, 8, 0.72) 100%);
+    }
+
+    .overlay-title {
+      position: fixed;
+      top: max(6%, env(safe-area-inset-top, 20px) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 520px);
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 1.4s ease, transform 1.4s ease;
+    }
+
+    .overlay-title.hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-10px);
+    }
+
+    .overlay-title .pov {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.65rem, 2.2vw, 0.78rem);
+      letter-spacing: 0.36em;
+      color: #ffadd6;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      text-shadow: 0 0 14px rgba(255, 110, 185, 0.8);
+    }
+
+    .overlay-title h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.35rem, 5.2vw, 2.25rem);
+      font-weight: 500;
+      line-height: 1.32;
+      color: #fff6fb;
+      text-shadow: 0 2px 24px rgba(255, 90, 175, 0.55);
+    }
+
+    .overlay-title h1 em {
+      font-style: italic;
+      background: linear-gradient(90deg, #ff99cc, #ffe0f0, #ff70b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom, 18px) + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      max-width: 96vw;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(18, 6, 26, 0.6);
+      border: 1px solid rgba(255, 150, 205, 0.28);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 0 14px rgba(255, 120, 190, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .controls button {
+      background: rgba(255, 130, 195, 0.08);
+      border: 1px solid rgba(255, 160, 210, 0.32);
+      color: #ffe2f1;
+      padding: 8px 12px;
+      min-height: 36px;
+      border-radius: 999px;
+      font-size: clamp(11.5px, 3vw, 13px);
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+    }
+
+    .controls button:hover,
+    .controls button.active {
+      background: rgba(255, 95, 175, 0.34);
+      border-color: #ff99cc;
+      color: #ffffff;
+    }
+
+    .controls button:active {
+      transform: scale(0.94);
+    }
+
+    .hint {
+      position: fixed;
+      bottom: max(72px, env(safe-area-inset-bottom, 18px) + 64px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11.5px;
+      letter-spacing: 0.05em;
+      color: rgba(255, 218, 238, 0.85);
+      background: rgba(12, 4, 18, 0.52);
+      padding: 5px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.6s ease;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div class="vignette"></div>
+
+  <div class="overlay-title" id="introTitle">
+    <div class="pov">✦ For You ✦</div>
+    <h1>A rose that whispers<br /><em>“I love you”</em><br />in 143 languages.</h1>
+  </div>
+
+  <div class="hint" id="hintText">Tap the rose for a bloom pulse</div>
+
+  <div class="controls">
+    <button id="replayBtn">Replay</button>
+    <button id="loopBtn" class="active">Loop Bloom</button>
+    <button id="freeCamBtn">Explore</button>
+    <button id="themeBtn">Ruby</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+    const isMobile = window.innerWidth < 768 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+
+    // 1. Multilingual "I love you" phrases
+    const LOVE_PHRASES = [
+      "I love you", "Je t'aime", "Te amo", "Ich liebe dich", "Ti amo",
+      "Eu te amo", "愛してる", "사랑해", "我爱你", "Я тебя люблю",
+      "أحبك", "मुझे तुमसे प्यार है", "আমি তোমাকে ভালোবাসি", "Σε αγαπώ", "Szeretlek",
+      "Ik hou van jou", "Jeg elsker deg", "Jag älskar dig", "Rakastan sinua", "Kocham Cię",
+      "Miluji tě", "Te iubesc", "Volim te", "Seni seviyorum", "Nakupenda",
+      "Anh yêu em", "Aku cinta kamu", "Mahal kita", "ฉันรักคุณ", "אני אוהב אותך",
+      "دوستت دارم", "Të dua", "Mən səni sevirəm", "მიყვარხარ", "Ma armastan sind",
+      "Es tevi mīlu", "Aš tave myliu", "Tá grá agam duit", "Rwy'n dy garu di", "Ke a go rata",
+      "Ngiyakuthanda", "Mo nifẹ rẹ", "Ego te amo", "T'estimo", "Maite zaitut",
+      "Ég elska þig", "Ek het jou lief", "Aloha au iā ʻoe", "Aroha ahau ki a koe", "Я тебе кохаю",
+      "நான் உன்னை காதலிக்கிறேன்", "నేను నిన్ను ప్రేమిస్తున్నాను", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", "मी तुझ्यावर प्रेम करतो",
+      "હું તને પ્રેમ કરું છું", "Kaluguran daka", "Gihigugma tika", "Mi amas vin", "Ndagukunda"
+    ];
+
+    const THEMES = [
+      {
+        name: "Ruby",
+        bgTop: "#520526", bgMid: "#220212", bgBot: "#090005",
+        rim: "rgba(255, 170, 220, 0.9)",
+        textMain: "#ffadd6", textHi: "#ffffff", glow: "#ff2a85",
+        emissive: 0xff3b93, coreLight: 0xff2e88, dust: 0xffb3da, fog: 0x0b0210
+      },
+      {
+        name: "Rose Gold",
+        bgTop: "#56161e", bgMid: "#26080d", bgBot: "#0a0203",
+        rim: "rgba(255, 216, 178, 0.9)",
+        textMain: "#ffd3b6", textHi: "#fff9f0", glow: "#ff7a59",
+        emissive: 0xff7058, coreLight: 0xff6b57, dust: 0xffe0c2, fog: 0x100408
+      },
+      {
+        name: "Amethyst",
+        bgTop: "#370854", bgMid: "#180326", bgBot: "#06000c",
+        rim: "rgba(222, 174, 255, 0.9)",
+        textMain: "#e0b0ff", textHi: "#ffffff", glow: "#b84dff",
+        emissive: 0xb84dff, coreLight: 0xa63dff, dust: 0xe6c2ff, fog: 0x090212
+      }
+    ];
+    let themeIdx = 0;
+
+    // 2. Scene, Camera, Renderer & Bloom
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(THEMES[0].fog, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.75 : 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      isMobile ? 0.62 : 0.72,
+      0.55,
+      0.24
+    );
+    composer.addPass(bloomPass);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.0;
+    controls.maxDistance = 18.0;
+    controls.target.set(0, 1.1, 0);
+    controls.enabled = false;
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xffc2e0, 0.75));
+
+    const coreLight = new THREE.PointLight(THEMES[0].coreLight, 7, 16);
+    coreLight.position.set(0, 2.2, 0.2);
+    scene.add(coreLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffe6f2, 2.0);
+    rimLight.position.set(4, 7, 6);
+    scene.add(rimLight);
+
+    const backLight = new THREE.DirectionalLight(0xff80c0, 1.2);
+    backLight.position.set(-5, 3, -6);
+    scene.add(backLight);
+
+    // 3. Procedural Multilingual Petal Texture & Heart-Tipped Alpha Mask
+    function createPetalTexture(theme) {
+      const size = isMobile ? 1024 : 1536;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const s = size / 1024;
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, size);
+      bgGrad.addColorStop(0, theme.bgTop);
+      bgGrad.addColorStop(0.52, theme.bgMid);
+      bgGrad.addColorStop(1, theme.bgBot);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      const rimGrad = ctx.createLinearGradient(0, 0, 0, 195 * s);
+      rimGrad.addColorStop(0, theme.rim);
+      rimGrad.addColorStop(1, 'rgba(255, 80, 160, 0)');
+      ctx.fillStyle = rimGrad;
+      ctx.fillRect(0, 0, size, 195 * s);
+
+      ctx.strokeStyle = 'rgba(255, 200, 230, 0.06)';
+      ctx.lineWidth = 2 * s;
+      for (let v = 1; v < 9; v++) {
+        ctx.beginPath();
+        ctx.moveTo(size * 0.5, size);
+        ctx.quadraticCurveTo(size * (v / 9), size * 0.5, size * (v / 9), 0);
+        ctx.stroke();
+      }
+
+      ctx.textBaseline = 'middle';
+      let phraseIdx = 0;
+      const rowHeight = 44 * s;
+
+      for (let y = 34 * s; y < size - 20 * s; y += rowHeight) {
+        let x = -35 * s + ((Math.round(y) % 88) * 0.6);
+        while (x < size + 40 * s) {
+          const text = LOVE_PHRASES[phraseIdx % LOVE_PHRASES.length];
+          phraseIdx++;
+
+          const isHighlight = phraseIdx % 4 === 0;
+          const fontSize = (isHighlight ? 27 : 23) * s;
+          ctx.font = `${isHighlight ? '600' : '400'} ${fontSize}px "Cormorant Garamond", Georgia, "Segoe UI", sans-serif`;
+          ctx.shadowColor = theme.glow;
+          ctx.shadowBlur = (isHighlight ? 14 : 7) * s;
+          ctx.fillStyle = isHighlight ? theme.textHi : theme.textMain;
+
+          ctx.fillText(text, x, y);
+          x += ctx.measureText(text).width + 28 * s;
+        }
+      }
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      texture.colorSpace = THREE.SRGBColorSpace;
+      return texture;
+    }
+
+    function createPetalAlphaMap() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.beginPath();
+      ctx.moveTo(256, 502);
+      ctx.bezierCurveTo(65, 445, 18, 220, 102, 78);
+      ctx.bezierCurveTo(165, 8, 232, 16, 256, 38);
+      ctx.bezierCurveTo(280, 16, 347, 8, 410, 78);
+      ctx.bezierCurveTo(494, 220, 447, 445, 256, 502);
+      ctx.closePath();
+
+      const grad = ctx.createRadialGradient(256, 245, 45, 256, 256, 252);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.84, '#ffffff');
+      grad.addColorStop(1, '#000000');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    function createCurvedPetalGeometry(width = 1.78, height = 2.2) {
+      const geo = new THREE.PlaneGeometry(width, height, 22, 26);
+      const pos = geo.attributes.position;
+
+      for (let i = 0; i < pos.count; i++) {
+        let x = pos.getX(i);
+        let y = pos.getY(i) + height / 2;
+
+        const u = x / (width / 2);
+        const v = y / height;
+
+        const cup = (1 - u * u) * 0.48 * Math.sin(v * Math.PI);
+        const curl = Math.pow(v, 2.35) * -0.62;
+        const wave = Math.sin(u * Math.PI * 1.5) * 0.035 * v;
+        const z = cup + curl + wave;
+
+        const widen = 1 + Math.sin(v * Math.PI) * 0.28;
+        pos.setXYZ(i, x * widen, y, z);
+      }
+
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // 4. Living Flower Rig
+    const flowerRig = new THREE.Group();
+    flowerRig.position.y = -4.2;
+    scene.add(flowerRig);
+
+    const roseGroup = new THREE.Group();
+    roseGroup.position.y = 5.45;
+    flowerRig.add(roseGroup);
+
+    let petalTexture = createPetalTexture(THEMES[0]);
+    const petalAlpha = createPetalAlphaMap();
+    const petalGeo = createCurvedPetalGeometry(1.78, 2.2);
+
+    const petalMaterial = new THREE.MeshStandardMaterial({
+      map: petalTexture,
+      emissiveMap: petalTexture,
+      emissive: new THREE.Color(THEMES[0].emissive),
+      emissiveIntensity: 0.82,
+      alphaMap: petalAlpha,
+      alphaTest: 0.05,
+      transparent: true,
+      side: THREE.DoubleSide,
+      roughness: 0.42,
+      metalness: 0.08
+    });
+
+    const petals = [];
+    const PETAL_COUNT = 56;
+    const GOLDEN_ANGLE = 137.508 * (Math.PI / 180);
+
+    for (let i = 0; i < PETAL_COUNT; i++) {
+      const t = i / (PETAL_COUNT - 1);
+      const pivot = new THREE.Group();
+
+      const angle = i * GOLDEN_ANGLE;
+      // Slightly open center radius so mygf.jpeg sits cleanly inside the rose heart
+      const radius = 0.24 + t * 0.92;
+
+      pivot.position.set(
+        Math.cos(angle) * radius,
+        -t * 0.38,
+        Math.sin(angle) * radius
+      );
+      pivot.rotation.y = -angle + Math.PI / 2;
+
+      const mesh = new THREE.Mesh(petalGeo, petalMaterial);
+      const baseScale = 0.42 + t * 0.96;
+      mesh.scale.set(baseScale, baseScale * (0.9 + t * 0.22), baseScale);
+      pivot.add(mesh);
+      roseGroup.add(pivot);
+
+      petals.push({
+        mesh,
+        pivot,
+        t,
+        closedTilt: 0.08 + t * 0.24,
+        openTilt: 0.46 + t * 1.18
+      });
+    }
+
+    // 5. Center Portrait Medallion (mygf.jpeg inside the rose)
+    const portraitGroup = new THREE.Group();
+    portraitGroup.position.set(0, 0.85, 0);
+    roseGroup.add(portraitGroup);
+
+    // Load mygf.jpeg and center-crop into a crisp circular texture
+    function createCircularPhotoTexture(imageUrl) {
+      const size = 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        ctx.clearRect(0, 0, size, size);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2 - 10, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+
+        // Center-crop (object-fit: cover) so portrait or landscape photos never stretch
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        ctx.restore();
+
+        // Soft inner vignette around the photo edge
+        const edgeGrad = ctx.createRadialGradient(size / 2, size / 2, size * 0.38, size / 2, size / 2, size * 0.5);
+        edgeGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        edgeGrad.addColorStop(1, 'rgba(255, 140, 200, 0.35)');
+        ctx.fillStyle = edgeGrad;
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2 - 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        texture.needsUpdate = true;
+      };
+      img.src = imageUrl;
+
+      return texture;
+    }
+
+    const photoTexture = createCircularPhotoTexture('mygf.jpeg');
+
+    const photoMesh = new THREE.Mesh(
+      new THREE.CircleGeometry(0.68, 64),
+      new THREE.MeshBasicMaterial({
+        map: photoTexture,
+        color: 0xd8d8d8, // Keeps photo crisp without over-blooming
+        transparent: true,
+        opacity: 0,
+        side: THREE.DoubleSide
+      })
+    );
+    portraitGroup.add(photoMesh);
+
+    // Glowing halo ring around mygf.jpeg
+    const haloRingMat = new THREE.MeshBasicMaterial({
+      color: THEMES[0].dust,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide
+    });
+    const haloRing = new THREE.Mesh(new THREE.RingGeometry(0.67, 0.74, 64), haloRingMat);
+    haloRing.position.z = 0.005;
+    portraitGroup.add(haloRing);
+
+    // Soft outer aura ring
+    const outerAuraMat = new THREE.MeshBasicMaterial({
+      color: THEMES[0].emissive,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const outerAura = new THREE.Mesh(new THREE.RingGeometry(0.74, 0.88, 64), outerAuraMat);
+    outerAura.position.z = -0.005;
+    portraitGroup.add(outerAura);
+
+    // Glowing Growing Stem
+    const stemCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.04, 0, 0),
+      new THREE.Vector3(-0.07, 1.7, -0.05),
+      new THREE.Vector3(0.09, 3.45, 0.06),
+      new THREE.Vector3(0, 5.25, 0)
+    ]);
+    const stemGeo = new THREE.TubeGeometry(stemCurve, 48, 0.075, 10, false);
+    const totalStemIndices = stemGeo.index.count;
+    const stemMat = new THREE.MeshStandardMaterial({
+      color: 0x34d399,
+      emissive: 0x059669,
+      emissiveIntensity: 0.9,
+      roughness: 0.38
+    });
+    flowerRig.add(new THREE.Mesh(stemGeo, stemMat));
+
+    // Animated Unfurling Leaves
+    const leaves = [];
+    function createLeaf(yPos, rotY, flip, growDelay) {
+      const leafGeo = createCurvedPetalGeometry(0.95, 1.7);
+      const leafMat = new THREE.MeshStandardMaterial({
+        color: 0x6ee7b7,
+        emissive: 0x059669,
+        emissiveIntensity: 0.72,
+        alphaMap: petalAlpha,
+        alphaTest: 0.05,
+        transparent: true,
+        side: THREE.DoubleSide
+      });
+      const leaf = new THREE.Mesh(leafGeo, leafMat);
+      leaf.position.set(0, yPos, 0);
+      leaf.rotation.y = rotY;
+      flowerRig.add(leaf);
+      leaves.push({ mesh: leaf, flip, growDelay });
+    }
+
+    createLeaf(1.1, 1.55, 1, 0.6);
+    createLeaf(2.0, 3.25, -1, 1.0);
+    createLeaf(3.05, 0.45, 1, 1.4);
+
+    // 6. Floating Drifting Petals
+    const floatingPetals = [];
+    const floatCount = isMobile ? 12 : 20;
+    const miniPetalGeo = createCurvedPetalGeometry(0.32, 0.42);
+
+    for (let i = 0; i < floatCount; i++) {
+      const mesh = new THREE.Mesh(miniPetalGeo, petalMaterial);
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 1.5 + Math.random() * 2.8;
+      mesh.position.set(
+        Math.cos(angle) * radius,
+        -3.5 + Math.random() * 8.0,
+        Math.sin(angle) * radius
+      );
+      scene.add(mesh);
+      floatingPetals.push({
+        mesh,
+        angle,
+        radius,
+        speedY: 0.25 + Math.random() * 0.35,
+        orbitSpeed: (0.15 + Math.random() * 0.25) * (Math.random() > 0.5 ? 1 : -1),
+        tumbleX: 0.6 + Math.random() * 1.0,
+        tumbleZ: 0.5 + Math.random() * 0.9,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // 7. Glowing Stardust & Background Stars
+    function createGlowSprite() {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.28, 'rgba(255,190,230,0.75)');
+      g.addColorStop(1, 'rgba(255,80,170,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+    const glowTex = createGlowSprite();
+
+    const bgCount = isMobile ? 260 : 450;
+    const bgPos = new Float32Array(bgCount * 3);
+    for (let i = 0; i < bgCount; i++) {
+      bgPos[i * 3] = (Math.random() - 0.5) * 60;
+      bgPos[i * 3 + 1] = (Math.random() - 0.5) * 60;
+      bgPos[i * 3 + 2] = (Math.random() - 0.5) * 50 - 10;
+    }
+    const bgGeo = new THREE.BufferGeometry();
+    bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+    const bgStars = new THREE.Points(
+      bgGeo,
+      new THREE.PointsMaterial({
+        size: 0.34, map: glowTex, transparent: true, opacity: 0.75,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      })
+    );
+    scene.add(bgStars);
+
+    const dustCount = isMobile ? 300 : 500;
+    const dustPos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      const t = i / dustCount;
+      const strand = i % 2 === 0 ? 0 : Math.PI;
+      const angle = t * Math.PI * 6.5 + strand;
+      const radius = 1.05 + Math.sin(t * Math.PI) * 2.25 + (Math.random() - 0.5) * 0.35;
+      dustPos[i * 3] = Math.cos(angle) * radius;
+      dustPos[i * 3 + 1] = -3.9 + t * 7.2 + (Math.random() - 0.5) * 0.25;
+      dustPos[i * 3 + 2] = Math.sin(angle) * radius;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    const dustMat = new THREE.PointsMaterial({
+      size: 0.15, color: THEMES[0].dust, map: glowTex, transparent: true,
+      opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const stardust = new THREE.Points(dustGeo, dustMat);
+    scene.add(stardust);
+
+    // 8. Portrait-Aware Camera Framing
+    let portraitScale = 1.0;
+
+    function updateResponsiveCamera() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const aspect = w / h;
+
+      if (aspect < 0.75) {
+        camera.fov = 52;
+        portraitScale = 1.28;
+      } else if (aspect < 1.0) {
+        camera.fov = 48;
+        portraitScale = 1.14;
+      } else {
+        camera.fov = 44;
+        portraitScale = 1.0;
+      }
+
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bloomPass.resolution.set(w, h);
+    }
+
+    updateResponsiveCamera();
+    camera.position.set(0, 1.5, 11.8 * portraitScale);
+
+    // 9. Animation Loop
+    const clock = new THREE.Clock();
+    let elapsed = 0;
+    let autoCamera = true;
+    let loopBloom = true;
+    let tapPulse = 0;
+
+    const introTitle = document.getElementById('introTitle');
+    const hintText = document.getElementById('hintText');
+
+    function smoothstep(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    const targetPos = new THREE.Vector3();
+    const lookAtPos = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      elapsed += dt;
+
+      tapPulse = Math.max(0, tapPulse - dt * 1.15);
+
+      if (elapsed > 3.8) introTitle.classList.add('hidden');
+      else introTitle.classList.remove('hidden');
+
+      // 1) Stem growth
+      const stemGrow = smoothstep(0.0, 2.2, elapsed);
+      stemGeo.setDrawRange(0, Math.floor(totalStemIndices * stemGrow));
+
+      // 2) Leaves unfurl & sway
+      for (const l of leaves) {
+        const g = smoothstep(l.growDelay, l.growDelay + 1.4, elapsed);
+        l.mesh.scale.setScalar(Math.max(0.001, g));
+        l.mesh.rotation.x = THREE.MathUtils.lerp(0.25, 1.15, g) + Math.sin(elapsed * 1.7 + l.growDelay) * 0.06;
+        l.mesh.rotation.z = (0.24 * l.flip) + Math.cos(elapsed * 1.3 + l.growDelay) * 0.04;
+      }
+
+      // 3) Rosebud & living bloom
+      const budScale = smoothstep(1.2, 2.8, elapsed);
+      roseGroup.scale.setScalar(Math.max(0.001, budScale * (1 + tapPulse * 0.08)));
+
+      let bloom = smoothstep(2.0, 8.5, elapsed);
+      if (loopBloom && elapsed > 8.5) {
+        const wave = 0.5 + 0.5 * Math.cos((elapsed - 8.5) * 0.62);
+        bloom = 0.65 + 0.35 * wave;
+      }
+
+      for (const p of petals) {
+        const localBloom = smoothstep(0, 1, bloom * 1.32 - (1 - p.t) * 0.32);
+        const ripple = Math.sin(elapsed * 2.1 - p.t * 4.5) * 0.075 * (0.3 + p.t * 0.7);
+        const pulseWave = Math.sin(tapPulse * Math.PI - p.t * 2.5) * 0.22 * tapPulse;
+
+        p.mesh.rotation.x = THREE.MathUtils.lerp(p.closedTilt, p.openTilt, localBloom) + ripple + pulseWave;
+        p.mesh.rotation.z = Math.sin(elapsed * 1.5 + p.t * 6.0) * 0.045 * p.t;
+      }
+
+      // 4) Reveal & float mygf.jpeg right in the heart of the rose
+      const photoReveal = smoothstep(3.2, 7.2, elapsed);
+      const floatY = Math.sin(elapsed * 1.6) * 0.06;
+      portraitGroup.position.y = THREE.MathUtils.lerp(0.25, 0.92, photoReveal) + floatY;
+      portraitGroup.scale.setScalar(Math.max(0.001, photoReveal * (1 + tapPulse * 0.09)));
+
+      // Billboard portrait toward camera so it's always crystal clear
+      portraitGroup.lookAt(camera.position);
+
+      photoMesh.material.opacity = photoReveal;
+      haloRingMat.opacity = photoReveal * 0.9;
+      outerAuraMat.opacity = photoReveal * (0.45 + Math.sin(elapsed * 2.2) * 0.18 + tapPulse * 0.35);
+
+      // 5) Gentle breeze sway
+      flowerRig.rotation.z = Math.sin(elapsed * 0.85) * 0.04;
+      flowerRig.rotation.x = Math.cos(elapsed * 0.65) * 0.025;
+      roseGroup.rotation.y = elapsed * 0.15;
+
+      const glowPulse = Math.sin(elapsed * 2.2) * 0.12 + tapPulse * 0.55;
+      petalMaterial.emissiveIntensity = 0.82 + glowPulse;
+      coreLight.intensity = 6.8 + Math.sin(elapsed * 2.2) * 1.4 + tapPulse * 5.0;
+
+      // 6) Floating petals & stardust
+      for (const fp of floatingPetals) {
+        fp.mesh.position.y += fp.speedY * dt;
+        fp.angle += fp.orbitSpeed * dt;
+        fp.mesh.position.x = Math.cos(fp.angle) * fp.radius + Math.sin(elapsed + fp.phase) * 0.25;
+        fp.mesh.position.z = Math.sin(fp.angle) * fp.radius;
+        fp.mesh.rotation.x = elapsed * fp.tumbleX + fp.phase;
+        fp.mesh.rotation.z = elapsed * fp.tumbleZ;
+        if (fp.mesh.position.y > 4.8) fp.mesh.position.y = -3.6;
+      }
+
+      stardust.rotation.y = elapsed * 0.24;
+      stardust.position.y = Math.sin(elapsed * 0.7) * 0.15;
+      bgStars.rotation.y = elapsed * 0.015;
+
+      // 7) Cinematic camera (zooms gently onto mygf.jpeg & the glowing petals)
+      if (autoCamera) {
+        const cycle = elapsed % 26;
+        if (cycle < 9.5) {
+          const k = smoothstep(1.5, 9.5, cycle);
+          targetPos.set(
+            Math.sin(k * 0.85) * 1.8,
+            THREE.MathUtils.lerp(0.9, 5.4, k),
+            THREE.MathUtils.lerp(11.8, 5.2, k) * portraitScale
+          );
+          lookAtPos.set(0, THREE.MathUtils.lerp(0.2, 1.8, k), 0);
+        } else if (cycle < 19) {
+          const k = smoothstep(9.5, 14.5, cycle);
+          const drift = Math.sin((cycle - 9.5) * 0.45) * 0.45;
+          targetPos.set(
+            THREE.MathUtils.lerp(1.2, drift, k),
+            THREE.MathUtils.lerp(5.4, 3.6, k),
+            THREE.MathUtils.lerp(5.2 * portraitScale, 2.75 * (portraitScale > 1 ? 1.15 : 1), k)
+          );
+          lookAtPos.set(0, THREE.MathUtils.lerp(1.8, 2.05, k), 0);
+        } else {
+          const k = smoothstep(19, 25, cycle);
+          targetPos.set(
+            THREE.MathUtils.lerp(0.4, 0, k),
+            THREE.MathUtils.lerp(3.6, 4.6, k),
+            THREE.MathUtils.lerp(2.75, 9.8 * portraitScale, k)
+          );
+          lookAtPos.set(0, 1.35, 0);
+        }
+
+        camera.position.lerp(targetPos, 0.045);
+        camera.lookAt(lookAtPos);
+      } else {
+        controls.update();
+      }
+
+      composer.render();
+    }
+
+    // 10. Interactive Tap Pulse & UI Controls
+    container.addEventListener('pointerdown', () => {
+      tapPulse = 1.0;
+    });
+
+    const freeCamBtn = document.getElementById('freeCamBtn');
+    const loopBtn = document.getElementById('loopBtn');
+    const themeBtn = document.getElementById('themeBtn');
+
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      elapsed = 0;
+      tapPulse = 0;
+      autoCamera = true;
+      controls.enabled = false;
+      freeCamBtn.classList.remove('active');
+      freeCamBtn.textContent = 'Explore';
+      hintText.textContent = 'Tap the rose for a bloom pulse';
+      camera.position.set(0, 0.9, 11.8 * portraitScale);
+    });
+
+    loopBtn.addEventListener('click', () => {
+      loopBloom = !loopBloom;
+      loopBtn.classList.toggle('active', loopBloom);
+    });
+
+    freeCamBtn.addEventListener('click', () => {
+      autoCamera = !autoCamera;
+      controls.enabled = !autoCamera;
+      freeCamBtn.classList.toggle('active', !autoCamera);
+      freeCamBtn.textContent = autoCamera ? 'Explore' : 'Auto Cam';
+      hintText.textContent = autoCamera
+        ? 'Tap the rose for a bloom pulse'
+        : 'Drag to rotate • Pinch to zoom';
+    });
+
+    themeBtn.addEventListener('click', () => {
+      themeIdx = (themeIdx + 1) % THEMES.length;
+      const t = THEMES[themeIdx];
+      themeBtn.textContent = t.name;
+
+      const oldTex = petalTexture;
+      petalTexture = createPetalTexture(t);
+      petalMaterial.map = petalTexture;
+      petalMaterial.emissiveMap = petalTexture;
+      petalMaterial.emissive.setHex(t.emissive);
+      petalMaterial.needsUpdate = true;
+      oldTex.dispose();
+
+      coreLight.color.setHex(t.coreLight);
+      dustMat.color.setHex(t.dust);
+      haloRingMat.color.setHex(t.dust);
+      outerAuraMat.color.setHex(t.emissive);
+      scene.fog.color.setHex(t.fog);
+    });
+
+    window.addEventListener('resize', updateResponsiveCamera);
+    animate();
+  </script>
+</body>
+</html>
