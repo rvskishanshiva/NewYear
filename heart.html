@@ -161,6 +161,7 @@
       transition: all 0.22s ease;
       white-space: nowrap;
       touch-action: manipulation;
+      text-decoration: none;
     }
 
     .pill-btn:hover {
@@ -173,6 +174,31 @@
       background: rgba(217, 36, 78, 0.34);
       border-color: rgba(255, 150, 185, 0.44);
       box-shadow: 0 0 14px rgba(220, 38, 84, 0.28);
+    }
+
+    /* Glowing navigation button to rose.html */
+    .rose-nav-btn {
+      color: #fff5f8;
+      background: linear-gradient(135deg, rgba(225, 42, 92, 0.42), rgba(168, 18, 62, 0.52));
+      border-color: rgba(255, 165, 198, 0.48);
+      padding: 0 16px;
+      font-weight: 600;
+      animation: roseGlowPulse 2.8s ease-in-out infinite;
+    }
+
+    .rose-nav-btn:hover {
+      background: linear-gradient(135deg, rgba(242, 56, 108, 0.62), rgba(188, 24, 72, 0.72));
+      border-color: rgba(255, 204, 224, 0.78);
+      transform: translateY(-1px);
+    }
+
+    @keyframes roseGlowPulse {
+      0%, 100% {
+        box-shadow: 0 0 12px rgba(235, 52, 104, 0.32), inset 0 1px 0 rgba(255, 225, 238, 0.22);
+      }
+      50% {
+        box-shadow: 0 0 22px rgba(255, 86, 136, 0.58), inset 0 1px 0 rgba(255, 235, 244, 0.34);
+      }
     }
 
     .dot {
@@ -202,6 +228,9 @@
       .pill-btn {
         font-size: 11px;
         padding: 0 11px;
+      }
+      .rose-nav-btn {
+        padding: 0 14px;
       }
       .divider {
         display: none;
@@ -239,6 +268,12 @@
         <span id="collapse-label">Controls</span>
         <span id="collapse-icon">&#9662;</span>
       </button>
+
+      <div class="divider"></div>
+
+      <a href="rose.html" class="pill-btn rose-nav-btn" title="Go to Rose Page">
+        <span>&#127801;</span>See Rose <span>&rarr;</span>
+      </a>
     </div>
   </div>
 
